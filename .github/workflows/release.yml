@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/mypackage
+      url: https://pypi.org/p/mypackage-blekthsety52
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -101,7 +101,7 @@ jobs:
             ### Installation
 
             ```bash
-            pip install mypackage==${{ needs.build.outputs.version }}
+            pip install mypackage-blekthsety52==${{ needs.build.outputs.version }}
             ```
 
             ### CLI
