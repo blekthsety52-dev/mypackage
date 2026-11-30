@@ -8,10 +8,17 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.9", "3.10", "3.11", "3.12"]
+        exclude:
+          - os: macos-latest
+            python-version: "3.9"
+          - os: windows-latest
+            python-version: "3.9"
     steps:
       - uses: actions/checkout@v4
 
@@ -28,9 +35,26 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          pytest --cov=mypackage --cov-report=term-missing
+          pytest --cov=mypackage --cov-report=term-missing --cov-report=xml
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage.xml
+          flags: unittests
+          name: codecov-umbrella
+          fail_ci_if_error: false
 
       - name: Lint
         run: |
           ruff check src tests
           ruff format --check src tests
+
+      - name: Type check
+        run: |
+          mypy src/mypackage
+
+      - name: Security scan
+        run: |
+          bandit -r src/mypackage --exit-zero || true
+          safety check --ignore 37524 --ignore 40562 || true

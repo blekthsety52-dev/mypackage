@@ -29,8 +29,15 @@ test = [
 lint = [
     "ruff>=0.5",
 ]
+type = [
+    "mypy>=1.8",
+]
+security = [
+    "bandit>=1.7",
+    "safety>=2.3",
+]
 dev = [
-    "mypackage[test,lint]",
+    "mypackage[test,lint,type,security]",
 ]
 
 [project.scripts]

@@ -41,9 +41,27 @@ jobs:
           name: dist
           path: dist/
 
+  publish-testpypi:
+    name: Publish to TestPyPI
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
   publish-pypi:
     name: Publish to PyPI
-    needs: build
+    needs: [build, publish-testpypi]
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -62,7 +80,7 @@ jobs:
 
   release-github:
     name: Create GitHub Release
-    needs: build
+    needs: [build, publish-pypi]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,6 +95,23 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
+          body: |
+            ## ${{ github.ref_name }}
+
+            See the [changelog](https://github.com/blekthsety52-dev/mypackage/compare/${{ github.event.before }}...${{ github.ref }}) for details.
+
+            ### Installation
+
+            ```bash
+            pip install mypackage==${{ steps.scm-version.outputs.version }}
+            ```
+
+            ### CLI
+
+            ```bash
+            mypackage greet <name>
+            mypackage add <a> <b>
+            ```
           draft: false
           prerelease: false
           files: dist/*
